@@ -20,14 +20,21 @@ data class AppAlert(
 object AlertMatcher {
 
     /** What an email app's own status notifications start with ("Syncing mail", "Checking for mail", "Sending"). */
-    private val STATUS = Regex("""^\s*(syncing|checking for|sending|downloading|uploading)\b""", RegexOption.IGNORE_CASE)
+    private val STATUS = Regex(
+        """^\s*(syncing|checking for|sending|downloading|uploading|credentials needed|enter credentials|sign in again|sign-in required|account action required|couldn'?t sync|can'?t sync|unable to sync|sync (error|problem|failed))\b""",
+        RegexOption.IGNORE_CASE,
+    )
+
+    /** An email app asking you to sign in to an account again ("Enter credentials for you@yahoo.com"), anywhere in it. */
+    private val SIGN_IN_AGAIN = Regex("""enter credentials for|credentials needed""", RegexOption.IGNORE_CASE)
 
     /**
      * Whether a notification from an email app is its own status (Gmail's "Syncing mail", say) rather than
      * a new email. [ongoing] is a notification that can't be swiped away, or one showing progress: never
      * an email.
      */
-    fun isStatus(title: String, ongoing: Boolean): Boolean = ongoing || STATUS.containsMatchIn(title)
+    fun isStatus(title: String, ongoing: Boolean, text: String = ""): Boolean =
+        ongoing || STATUS.containsMatchIn(title) || SIGN_IN_AGAIN.containsMatchIn(title) || SIGN_IN_AGAIN.containsMatchIn(text)
 
     data class Result(
         /** Notification keys to clear. */

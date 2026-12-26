@@ -99,7 +99,11 @@ object MailAppAlerts {
             e.getInt(Notification.EXTRA_PROGRESS_MAX, 0) > 0 ||
             e.getBoolean(Notification.EXTRA_PROGRESS_INDETERMINATE, false)
         val title = e.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
-        return !app.brokeometer.mail.AlertMatcher.isStatus(title, ongoing)
+        val text = listOfNotNull(
+            e.getCharSequence(Notification.EXTRA_TEXT),
+            e.getCharSequence(Notification.EXTRA_BIG_TEXT),
+        ).joinToString(" ")
+        return !app.brokeometer.mail.AlertMatcher.isStatus(title, ongoing, text)
     }
 
     fun toAlert(sbn: StatusBarNotification): AppAlert? {

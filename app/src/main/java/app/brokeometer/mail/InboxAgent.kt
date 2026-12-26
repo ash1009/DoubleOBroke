@@ -129,8 +129,9 @@ class InboxAgent(
         return when {
             hinted.isNotEmpty() -> hinted
             hint != null && hint.contains('@') -> emptyList()
+            // The Yahoo app's notifications are for Yahoo accounts: with none in the app, they're left alone.
             alert.packageName == app.brokeometer.capture.MailAppAlerts.YAHOO ->
-                all.filter { it.provider == MailProviders.YAHOO }.ifEmpty { all }
+                all.filter { it.provider == MailProviders.YAHOO }
             else -> all
         }
     }

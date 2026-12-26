@@ -88,4 +88,12 @@ class AlertMatcherTest {
         assertFalse(AlertMatcher.isStatus("Priya Shah", ongoing = false))
         assertFalse(AlertMatcher.isStatus("Amazon.co.uk", ongoing = false))
     }
+
+    @Test
+    fun aSignInAgainWarningIsNotAnEmail() {
+        assertTrue(AlertMatcher.isStatus("Credentials needed", ongoing = false, text = "Enter credentials for alex@yahoo.com"))
+        assertTrue(AlertMatcher.isStatus("Yahoo", ongoing = false, text = "Enter credentials for alex@yahoo.com"))
+        assertTrue(AlertMatcher.isStatus("Couldn't sync", ongoing = false))
+        assertFalse(AlertMatcher.isStatus("Monzo", ongoing = false, text = "Reset your password"))
+    }
 }
